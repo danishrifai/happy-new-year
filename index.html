@@ -161,6 +161,51 @@
   </style>
 </head>
 <body>
+  <!-- TIME-LOCK SCREEN (Terkunci sampai Tahun Baru 2027) -->
+  <div id="lock-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#030308] px-6 transition-opacity duration-700">
+    <div class="glass-gold rounded-3xl p-8 sm:p-10 max-w-md w-full flex flex-col items-center text-center">
+      <div class="w-12 h-12 rounded-2xl bg-amber-300/15 border border-amber-300/35 flex items-center justify-center text-amber-200 mb-5 shadow-[0_0_20px_rgba(255,209,102,0.18)]">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+        </svg>
+      </div>
+
+      <p class="font-mono-tech text-[10px] uppercase tracking-[0.28em] text-amber-300/85 mb-2">
+        Menuju 1 Januari 2027
+      </p>
+      <h2 class="font-display text-2xl sm:text-3xl font-bold text-amber-100 title-glow mb-2">
+        Belum Waktunya
+      </h2>
+      <p class="font-narrative italic text-lg text-amber-50/75 mb-7">
+        Tunggu sampai jam 00:00 ya, Ell.
+      </p>
+
+      <!-- Countdown Grid -->
+      <div class="grid grid-cols-4 gap-2.5 sm:gap-3 w-full mb-5">
+        <div class="glass rounded-2xl py-3 px-2">
+          <div id="cd-days" class="font-mono-tech text-2xl sm:text-3xl font-bold text-amber-200">00</div>
+          <div class="font-mono-tech text-[9px] uppercase tracking-widest text-amber-100/60 mt-1">Hari</div>
+        </div>
+        <div class="glass rounded-2xl py-3 px-2">
+          <div id="cd-hours" class="font-mono-tech text-2xl sm:text-3xl font-bold text-amber-200">00</div>
+          <div class="font-mono-tech text-[9px] uppercase tracking-widest text-amber-100/60 mt-1">Jam</div>
+        </div>
+        <div class="glass rounded-2xl py-3 px-2">
+          <div id="cd-minutes" class="font-mono-tech text-2xl sm:text-3xl font-bold text-amber-200">00</div>
+          <div class="font-mono-tech text-[9px] uppercase tracking-widest text-amber-100/60 mt-1">Menit</div>
+        </div>
+        <div class="glass rounded-2xl py-3 px-2">
+          <div id="cd-seconds" class="font-mono-tech text-2xl sm:text-3xl font-bold text-amber-200">00</div>
+          <div class="font-mono-tech text-[9px] uppercase tracking-widest text-amber-100/60 mt-1">Detik</div>
+        </div>
+      </div>
+
+      <p class="font-mono-tech text-[10px] tracking-[0.2em] text-amber-200/50 uppercase">
+        Otomatis terbuka saat 00:00 WIB
+      </p>
+    </div>
+  </div>
+
   <!-- Background Music MP3 -->
   <audio id="bg-music" src="asset/music.mp3" loop preload="auto"></audio>
 
@@ -459,6 +504,72 @@
   </div>
 
   <script>
+    // =========================================================================
+    // TIME-LOCK SCREEN (Otomatis terbuka sesuai jam target)
+    // Bypass preview: tambahkan ?preview=true di URL atau tekan Ctrl+Shift+U
+    // =========================================================================
+    const UNLOCK_TIME = new Date("2027-01-01T00:00:00+07:00").getTime();
+
+    const lockScreen = document.getElementById("lock-screen");
+    const cdDays = document.getElementById("cd-days");
+    const cdHours = document.getElementById("cd-hours");
+    const cdMinutes = document.getElementById("cd-minutes");
+    const cdSeconds = document.getElementById("cd-seconds");
+
+    function pad(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    function unlockWebsite() {
+      if (!lockScreen || lockScreen.style.display === "none") return;
+      lockScreen.style.opacity = "0";
+      lockScreen.style.pointerEvents = "none";
+      setTimeout(() => {
+        lockScreen.style.display = "none";
+      }, 700);
+    }
+
+    // Cek parameter ?preview=true di URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const isPreviewMode = urlParams.get("preview") === "true";
+
+    let timeLockInterval = null;
+    if (isPreviewMode) {
+      unlockWebsite();
+    } else {
+      function updateTimeLock() {
+        const now = Date.now();
+        const diff = UNLOCK_TIME - now;
+
+        if (diff <= 0) {
+          if (timeLockInterval) clearInterval(timeLockInterval);
+          unlockWebsite();
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+
+        cdDays.textContent = pad(days);
+        cdHours.textContent = pad(hours);
+        cdMinutes.textContent = pad(minutes);
+        cdSeconds.textContent = pad(seconds);
+      }
+
+      timeLockInterval = setInterval(updateTimeLock, 1000);
+      updateTimeLock();
+    }
+
+    // Shortcut rahasia untuk preview di laptop: Ctrl + Shift + U
+    window.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "u") {
+        if (timeLockInterval) clearInterval(timeLockInterval);
+        unlockWebsite();
+      }
+    });
+
     // =========================================================================
     // DATA MUDAH DIEDIT (Ganti teks & link foto di sini)
     // =========================================================================
