@@ -161,6 +161,9 @@
   </style>
 </head>
 <body>
+  <!-- Background Music MP3 -->
+  <audio id="bg-music" src="asset/music.mp3" loop preload="auto"></audio>
+
   <!-- 3D Three.js Canvas Container -->
   <div id="canvas-container"></div>
 
@@ -206,7 +209,7 @@
             Prolog • Malam Pergantian Tahun
           </p>
           <p id="act0-subtitle" class="font-narrative italic text-xl sm:text-2xl text-amber-50/90 max-w-md">
-            Dari tengah kota yang ramai, kita pergi bersama.
+            Dari tengah kota yang ramai, kita meluncur bersama.
           </p>
         </div>
 
@@ -477,109 +480,109 @@
     const PHOTOS_DATA = [
       {
         id: 1,
-        image: "assets/foto1.jpg",
+        image: "asset/foto1.jpg",
         title: "Pertama Kali Ketemu",
         caption: "Kita nonton Spider-Man walaupun ternyata kamu udah nonton. Nggak banyak yang kita lakuin sih, habis nonton langsung pulang deh hehe."
       },
       {
         id: 2,
-        image: "assets/foto2.jpg",
+        image: "asset/foto2.jpg",
         title: "Second Date",
         caption: "Date kedua kita, walaupun aku kira nggak bakal ada another date karena aku ketiduran dan sedikit ngorok waktu di bioskop. Di sini kita udah mulai banyak ngobrol, tapi kamu masih malu-malu wkwk buat nyender ke aku—walaupun akhirnya nyender juga."
       },
       {
         id: 3,
-        image: "assets/foto3.jpg",
+        image: "asset/foto3.jpg",
         title: "Art Exhibition",
         caption: "Date yang ke-3 kalinya, kita ke art exhibition walaupun sebenarnya nggak bagus-bagus amat sih tempatnya wkwk. Tapi kamu lucu sekali pas itu."
       },
       {
         id: 4,
-        image: "assets/foto4.jpg",
+        image: "asset/foto4.jpg",
         title: "First Photobox",
         caption: "Photobox pertama kita. Ini lucu banget karena kita masih bingung mau gaya kayak gimana."
       },
       {
         id: 5,
-        image: "assets/foto5.jpg",
+        image: "asset/foto5.jpg",
         title: "Makan di Chingoo",
         caption: "Pertama kali kita makan berdua di Chingoo, kamu kesel karena kita makannya nggak bisa samping-sampingan."
       },
       {
         id: 6,
-        image: "assets/foto6.jpg",
+        image: "asset/foto6.jpg",
         title: "Air Terjun",
         caption: "Kita pergi ke air terjun bareng-bareng dan kita couple-an baju."
       },
       {
         id: 7,
-        image: "assets/foto7.jpg",
+        image: "asset/foto7.jpg",
         title: "Another Photobox",
         caption: "Another photobox."
       },
       {
         id: 8,
-        image: "assets/foto8.jpg",
+        image: "asset/foto8.jpg",
         title: "Mirror Selfie",
         caption: "Another mirror selfie."
       },
       {
         id: 9,
-        image: "assets/foto9.jpg",
+        image: "asset/foto9.jpg",
         title: "Apple Bakes",
         caption: "Akhirnya setelah disindir-sindir, aku nembak kamu di Apple Bakes. Yeyyyyyy!"
       },
       {
         id: 10,
-        image: "assets/foto10.jpg",
+        image: "asset/foto10.jpg",
         title: "Adegan Romantis",
         caption: "Adegan romantis."
       },
       {
         id: 11,
-        image: "assets/foto11.jpg",
+        image: "asset/foto11.jpg",
         title: "Selfie Sebelum Makan",
         caption: "Another selfie sebelum makan yang ke-12.134x."
       },
       {
         id: 12,
-        image: "assets/foto12.jpg",
+        image: "asset/foto12.jpg",
         title: "Upset Duck & Seafood",
         caption: "Kamu habis aku beliin Upset Duck lalu kita mam seafood, nyum."
       },
       {
         id: 13,
-        image: "assets/foto13.jpg",
+        image: "asset/foto13.jpg",
         title: "Jalan-Jalan ke Surabaya",
         caption: "Kita jalan-jalan ke Surabaya. For the first time aku jalan-jalan sama pacarku ke luar kota dan melakukan banyak hal. Super duper happyyyy!"
       },
       {
         id: 14,
-        image: "assets/foto14.jpg",
+        image: "asset/foto14.jpg",
         title: "Jalan Tunjungan",
         caption: "Kita jalan-jalan di Jalan Tunjungan dan minta fotoin orang random, ternyata hasil fotonya aneh wkwkwk."
       },
       {
         id: 15,
-        image: "assets/foto15.jpg",
+        image: "asset/foto15.jpg",
         title: "Silly Face",
         caption: "Silly face."
       },
       {
         id: 16,
-        image: "assets/foto16.jpg",
+        image: "asset/foto16.jpg",
         title: "Kayutangan",
         caption: "Kita mam tuna lalu kita jalan-jalan di Kayutangan."
       },
       {
         id: 17,
-        image: "assets/foto17.jpg",
+        image: "asset/foto17.jpg",
         title: "Makan Malam Terakhir 2026",
         caption: "Foto sedih karena ini makan malam terakhir kita di 2026 sebelum harus LDR. Nanti kita pergi mam lagi ya yang banyak di tahun depan."
       },
       {
         id: 18,
-        image: "assets/foto18.jpg",
+        image: "asset/foto18.jpg",
         title: "Photobox Terakhir 2026",
         caption: "Ini juga photobox terakhir kita di 2026. Nanti kita photobox yang lebih banyak di tahun depan, dut."
       }
@@ -616,40 +619,19 @@
     });
 
     // =========================================================================
-    // PROCEDURAL AUDIO (Ambient Space Synth via Web Audio API)
+    // AUDIO MP3 (assets/musik.mp3)
     // =========================================================================
-    let audioCtx = null;
+    const bgMusic = document.getElementById("bg-music");
     let audioOn = false;
-    let masterGain = null;
-
-    function initAudio() {
-      if (audioCtx) return;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AC();
-      masterGain = audioCtx.createGain();
-      masterGain.gain.value = 0.0;
-      masterGain.connect(audioCtx.destination);
-
-      const freqs = [110, 164.81, 220, 277.18];
-      freqs.forEach((f, idx) => {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = idx % 2 === 0 ? "sine" : "triangle";
-        osc.frequency.value = f;
-        g.gain.value = 0.05 / (idx + 1);
-        osc.connect(g);
-        g.connect(masterGain);
-        osc.start();
-      });
-    }
 
     function toggleAudio(forceOn = null) {
-      initAudio();
-      if (audioCtx.state === "suspended") audioCtx.resume();
       audioOn = forceOn !== null ? forceOn : !audioOn;
-      const target = audioOn ? 0.65 : 0.0;
-      masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-      masterGain.gain.linearRampToValueAtTime(target, audioCtx.currentTime + 0.6);
+      if (audioOn) {
+        bgMusic.volume = 0.65;
+        bgMusic.play().catch(() => {});
+      } else {
+        bgMusic.pause();
+      }
 
       document.getElementById("audio-dot").className = audioOn
         ? "w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_8px_#ffd166]"
